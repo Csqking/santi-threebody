@@ -2,9 +2,9 @@ package com.santi.threebody;
 
 /** 应用信息集中在这里；本 App 以 MIT 协议在 GitHub 开源，不需要备案号 */
 public class AppInfo {
-    public static final String APP_NAME = "三体运动";
+    public static final String APP_NAME = "三体运动可视模拟";
     public static final String PACKAGE = "com.santi.threebody";
-    public static final String VERSION = "3.3.2";
+    public static final String VERSION = "3.3.3";
     public static final String BUILD_DATE = "2027年1月1日";
 
     public static final String DEVELOPER = "三体运动开源项目";

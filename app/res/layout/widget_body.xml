@@ -10,7 +10,7 @@
         android:id="@+id/widget_title"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="三体运动"
+        android:text="三体运动可视模拟"
         android:textColor="#E6EDF7"
         android:textSize="11sp"
         android:singleLine="true" />
@@ -21,7 +21,7 @@
         android:layout_height="0dp"
         android:layout_weight="1"
         android:scaleType="centerCrop"
-        android:contentDescription="三体运动实时画面" />
+        android:contentDescription="三体运动可视模拟实时画面" />
 
     <TextView
         android:id="@+id/widget_refresh"

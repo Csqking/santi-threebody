@@ -32,7 +32,7 @@ echo "==> 2/6 编译资源"
 "$BT/aapt2" link -o "$OUT/base.apk" -I "$JAR" \
   --manifest "$ROOT/app/AndroidManifest.xml" --java "$OUT/gen" \
   --min-sdk-version 21 --target-sdk-version 34 \
-  --version-code 17 --version-name 3.3.2 "$OUT/res.zip"
+  --version-code 18 --version-name 3.3.3 "$OUT/res.zip"
 
 echo "==> 3/6 编译 Java"
 find "$ROOT/app/java" "$OUT/gen" -name '*.java' > "$OUT/sources.txt"
@@ -62,6 +62,6 @@ if [ ! -f "$KS" ]; then
 fi
 "$BT/apksigner" sign --ks "$KS" --ks-key-alias santi \
   --ks-pass pass:santi2026 --key-pass pass:santi2026 --min-sdk-version 21 \
-  --out "$ROOT/build/三体运动-v3.3.2.apk" "$OUT/aligned.apk"
-"$BT/apksigner" verify --print-certs "$ROOT/build/三体运动-v3.3.2.apk" | head -3
-ls -lh "$ROOT/build/三体运动-v3.3.2.apk"
+  --out "$ROOT/build/三体运动可视模拟-v3.3.3.apk" "$OUT/aligned.apk"
+"$BT/apksigner" verify --print-certs "$ROOT/build/三体运动可视模拟-v3.3.3.apk" | head -3
+ls -lh "$ROOT/build/三体运动可视模拟-v3.3.3.apk"

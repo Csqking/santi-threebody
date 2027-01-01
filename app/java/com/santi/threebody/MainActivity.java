@@ -2091,9 +2091,9 @@ public class MainActivity extends Activity {
         new AlertDialog.Builder(this)
                 .setTitle("手动添加小组件")
                 .setMessage("这台手机不让 App 自己往桌面放小组件，按下面任一条路径手动添加：\n\n"
-                        + "① 长按桌面空白处 → 添加/小组件 → 找到“三体运动” → 拖到桌面\n"
-                        + "② 桌面双指捏合 → 小组件 → 三体运动\n"
-                        + "③ 设置 → 桌面、锁屏与息屏 → 桌面布局/小组件 → 三体运动\n\n"
+                        + "① 长按桌面空白处 → 添加/小组件 → 找到“三体运动可视模拟” → 拖到桌面\n"
+                        + "② 桌面双指捏合 → 小组件 → 三体运动可视模拟\n"
+                        + "③ 设置 → 桌面、锁屏与息屏 → 桌面布局/小组件 → 三体运动可视模拟\n\n"
                         + "放上去后每 30 分钟自动换一幅画面；点小组件上的“换一幅”可以立即重新模拟。")
                 .setPositiveButton("知道了", null)
                 .setNegativeButton("打开桌面设置", (d, w) -> {
@@ -2130,7 +2130,7 @@ public class MainActivity extends Activity {
                 }
             } else {
                 String url = MediaStore.Images.Media.insertImage(
-                        getContentResolver(), bmp, name, "三体运动");
+                        getContentResolver(), bmp, name, "三体运动可视模拟");
                 ok = url != null;
             }
             toast(ok ? "截图已保存到相册 Pictures/三体运动" : "保存截图失败");
