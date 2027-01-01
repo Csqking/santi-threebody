@@ -6,6 +6,9 @@ import android.graphics.Paint;
 import android.graphics.RectF;
 import android.graphics.Typeface;
 import android.view.Choreographer;
+import android.view.GestureDetector;
+import android.view.MotionEvent;
+import android.view.ScaleGestureDetector;
 import android.view.View;
 
 /**
@@ -61,6 +64,11 @@ public class CompareView extends View implements Choreographer.FrameCallback {
     private float density = 2f;
     private int lastW, lastH;
 
+    private GestureDetector gestures;
+    private ScaleGestureDetector scaler;
+    /** 手指按下时锁定的那一块面板，整段拖动都作用在它身上 */
+    private int touchCell = -1;
+
     public CompareView(Context c) {
         super(c);
         density = c.getResources().getDisplayMetrics().density;
@@ -71,6 +79,80 @@ public class CompareView extends View implements Choreographer.FrameCallback {
         edge.setStrokeWidth(1f * density);
         tri.setStyle(Paint.Style.FILL);
         tri.setColor(0xFF4FD1FF);
+
+        gestures = new GestureDetector(c, new GestureDetector.SimpleOnGestureListener() {
+            @Override
+            public boolean onDown(MotionEvent e) {
+                return true;
+            }
+
+            @Override
+            public boolean onScroll(MotionEvent e1, MotionEvent e2, float dx, float dy) {
+                Painter p = painterAt(touchCell);
+                if (p == null) {
+                    return false;
+                }
+                if (sims[touchCell].is3D()) {
+                    p.yaw += dx * 0.008f;
+                    p.pitch = Math.max(-1.35f, Math.min(1.35f, p.pitch + dy * 0.008f));
+                } else {
+                    p.panX -= dx;
+                    p.panY -= dy;
+                }
+                invalidate();
+                return true;
+            }
+
+            @Override
+            public boolean onDoubleTap(MotionEvent e) {
+                // 双击这一块：视角复位
+                resetPanelView(touchCell >= 0 ? touchCell : selected);
+                return true;
+            }
+        });
+        scaler = new ScaleGestureDetector(c,
+                new ScaleGestureDetector.SimpleOnScaleGestureListener() {
+                    @Override
+                    public boolean onScale(ScaleGestureDetector d) {
+                        Painter p = painterAt(touchCell);
+                        if (p == null) {
+                            return false;
+                        }
+                        p.zoom = Math.max(0.4f, Math.min(5f, p.zoom * d.getScaleFactor()));
+                        invalidate();
+                        return true;
+                    }
+                });
+    }
+
+    private Painter painterAt(int idx) {
+        if (idx < 0 || idx >= painters.length || idx >= sims.length) {
+            return null;
+        }
+        return painters[idx];
+    }
+
+    /** 把某一路的缩放/平移/旋转复位 */
+    public void resetPanelView(int idx) {
+        Painter p = painterAt(idx);
+        if (p == null) {
+            return;
+        }
+        p.zoom = 1f;
+        p.panX = 0f;
+        p.panY = 0f;
+        if (sims[idx].is3D()) {
+            p.yaw = 0.42f;
+            p.pitch = 0.30f;
+        }
+        invalidate();
+    }
+
+    /** 所有面板一起复位 */
+    public void resetAllViews() {
+        for (int i = 0; i < painters.length; i++) {
+            resetPanelView(i);
+        }
     }
 
     public void setSelectListener(OnPanelSelect l) {
@@ -353,19 +435,28 @@ public class CompareView extends View implements Choreographer.FrameCallback {
     }
 
     @Override
-    public boolean onTouchEvent(android.view.MotionEvent e) {
-        if (e.getAction() == android.view.MotionEvent.ACTION_DOWN) {
+    public boolean onTouchEvent(MotionEvent e) {
+        int am = e.getActionMasked();
+        if (am == MotionEvent.ACTION_DOWN) {
             int hit = cellAt(e.getX(), e.getY());
+            touchCell = hit;
             if (hit >= 0) {
                 selected = hit;
                 invalidate();
                 if (selectListener != null) {
                     selectListener.onSelect(hit);
                 }
-                return true;
             }
+        } else if (am == MotionEvent.ACTION_UP || am == MotionEvent.ACTION_CANCEL) {
+            // 抬手后再清，保证双击、收尾那几帧还能作用到原面板
+            scaler.onTouchEvent(e);
+            gestures.onTouchEvent(e);
+            touchCell = -1;
+            return true;
         }
-        return super.onTouchEvent(e);
+        scaler.onTouchEvent(e);
+        gestures.onTouchEvent(e);
+        return true;
     }
 
     @Override

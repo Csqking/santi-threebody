@@ -1651,7 +1651,7 @@ public class MainActivity extends Activity {
         if (!paramExpanded) {
             TextView bar = new TextView(this);
             bar.setText("▴ 参数 · 第 " + (paramIndex + 1) + " / "
-                    + compareView.panelCount() + " 路（点开调整）");
+                    + compareView.panelCount() + " 路（点开调整 · 画面可拖动/双指缩放/双击复位）");
             bar.setTextColor(TEXT);
             bar.setTextSize(11.5f);
             bar.setGravity(Gravity.CENTER_VERTICAL);
