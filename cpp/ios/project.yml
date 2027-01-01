@@ -1,0 +1,30 @@
+# 用 XcodeGen 生成 Xcode 工程：在本目录执行 `xcodegen generate` 即可得到 ThreeBody.xcodeproj
+name: ThreeBody
+options:
+  bundleIdPrefix: com.santi
+  deploymentTarget:
+    iOS: "15.0"
+  createIntermediateGroups: true
+
+targets:
+  ThreeBody:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources
+      - path: ../core
+        name: core
+    settings:
+      base:
+        PRODUCT_NAME: ThreeBody
+        PRODUCT_BUNDLE_IDENTIFIER: com.santi.threebody
+        MARKETING_VERSION: "3.0.0"
+        CURRENT_PROJECT_VERSION: "7"
+        INFOPLIST_FILE: Sources/Info.plist
+        SWIFT_OBJC_BRIDGING_HEADER: Sources/TBBridge.h
+        HEADER_SEARCH_PATHS: $(SRCROOT)/..
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SWIFT_VERSION: "5.0"
+        CODE_SIGNING_ALLOWED: "NO"
+        CODE_SIGNING_REQUIRED: "NO"
+        ENABLE_BITCODE: "NO"

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="#05070C"
+    android:padding="6dp">
+
+    <TextView
+        android:id="@+id/widget_title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="三体运动"
+        android:textColor="#E6EDF7"
+        android:textSize="11sp"
+        android:singleLine="true" />
+
+    <ImageView
+        android:id="@+id/widget_img"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:scaleType="centerCrop"
+        android:contentDescription="三体运动实时画面" />
+
+    <TextView
+        android:id="@+id/widget_refresh"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="换一幅"
+        android:gravity="center"
+        android:textColor="#4FD1FF"
+        android:textSize="11sp"
+        android:paddingTop="2dp" />
+</LinearLayout>

@@ -1,0 +1,18 @@
+# 构建产物
+build/
+*.apk
+*.idsig
+*.keystore
+*.jks
+
+# IDE
+.idea/
+*.iml
+.gradle/
+
+# 系统
+.DS_Store
+Thumbs.db
+keystore/
+*.exe
+*.ipa
