@@ -237,8 +237,8 @@ public class Painter {
             ox = 0;
             oy = 0;
             oz = 0;
-            // 自动取景：被弹飞的星体最多放大到 2.2 倍，避免整屏被拉到极小
-            fit = (float) Math.min(2.2, Math.max(0.9, sim.maxRadius));
+            // 自动取景：被弹飞的星体最多放大到 4.0 倍，避免整屏被拉到极小
+            fit = (float) Math.min(4.0, Math.max(0.9, sim.maxRadius));
         }
         float scale = base * 0.40f / fit * zoom;
         // 行星视角下平移被忽略，行星永远钉在正中
@@ -330,8 +330,9 @@ public class Painter {
         drawPlanet(canvas, sim, scale, cx, cy, is3d, base);
         if (followPlanet) {
             drawYouAreHere(canvas, base);
-            drawEdgeMarkers(canvas, sim, scale, cx, cy, is3d, base);
         }
+        // 任何视角都画边缘小色点：恒星一旦飘出画面，边框上仍能看到它的方向
+        drawEdgeMarkers(canvas, sim, scale, cx, cy, is3d, base);
         drawEpoch(canvas, sim, base);
         drawCivBanner(canvas, sim, base);
     }

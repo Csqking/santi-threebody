@@ -4,7 +4,7 @@ package com.santi.threebody;
 public class AppInfo {
     public static final String APP_NAME = "三体运动可视模拟";
     public static final String PACKAGE = "com.santi.threebody";
-    public static final String VERSION = "3.3.4";
+    public static final String VERSION = "3.3.5";
     public static final String BUILD_DATE = "2027年1月1日";
 
     public static final String DEVELOPER = "三体运动开源项目";

@@ -9,7 +9,7 @@
 | ![恒纪元](screenshots/02-恒纪元.png) | ![乱纪元](screenshots/03-乱纪元-3D.png) |
 | ![行星视角](screenshots/05-行星视角-3D.png) | ![文明毁灭](screenshots/04-行星视角-文明毁灭.png) |
 
-## v3.x：一份 C++ 内核，三个平台（当前 3.3.4）
+## v3.x：一份 C++ 内核，三个平台（当前 3.3.5）
 
 物理和积分算法已经从 Java 迁到 C++，四个积分器各是一个独立子函数：
 
@@ -86,9 +86,9 @@ bash scripts/build.sh
 
 1. 打开你的仓库页面，点右上 `Add file` → `Upload files`。
 2. 把本地 `app/`、`cpp/`、`docs/`、`scripts/`、`.github/` 五个文件夹**整个拖进网页**（拖文件夹会自动带上里面的文件），同名覆盖旧版。
-3. 下方 `Commit changes` 填一句 `v3.3.4`，点绿色按钮提交。
+3. 下方 `Commit changes` 填一句 `v3.3.5`，点绿色按钮提交。
 4. 推上去之后会**自动跑一次 Actions**（三平台打包）：仓库页顶部 `Actions` → 最新一次运行 → 页面底部 `Artifacts` 里能下到 `android-apk`、`windows-exe`、`ios-ipa` 三个压缩包。
-5. 到 `Releases` → `Draft a new release` → tag 填 `v3.3.4` → 把 `三体运动可视模拟-v3.3.4.apk`、`三体运动-v3.0.0-win64.exe` 拖进附件区 → `Publish release`。
+5. 到 `Releases` → `Draft a new release` → tag 填 `v3.3.5` → 把 `三体运动可视模拟-v3.3.5.apk`、`三体运动-v3.0.0-win64.exe` 拖进附件区 → `Publish release`。
 
 > 更细的首次上传流程见 [`docs/GitHub上传教程.md`](docs/GitHub上传教程.md)。
 

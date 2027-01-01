@@ -85,6 +85,8 @@ public class MainActivity extends Activity {
     private Button viewPlanetBtn;
     private boolean immersive = false;
     private FrameLayout rootView;
+    private FrameLayout contentArea;
+    private int lastAliveStars = 3;
     private int insetTop = 0;
     private int insetBottom = 0;
     private double pausedSpeed = 1.0;
@@ -169,6 +171,16 @@ public class MainActivity extends Activity {
             tickCount++;
             if (tickCount % 12 == 0) {
                 refreshEpochInfo();
+                int alive = 0;
+                for (int i = 0; i < Sim.N; i++) {
+                    if (sim.alive[i]) {
+                        alive++;
+                    }
+                }
+                if (alive < lastAliveStars) {
+                    toast("两颗恒星合并了（想避免就在选项里关掉「合并」）");
+                }
+                lastAliveStars = alive;
             }
         };
 
@@ -185,10 +197,10 @@ public class MainActivity extends Activity {
         archiveScroll.addView(buildArchivePanel());
         archiveScroll.setVisibility(View.GONE);
 
-        FrameLayout contentArea = new FrameLayout(this);
-        contentArea.addView(scrollView);
-        contentArea.addView(archiveScroll);
-        column.addView(contentArea, lpMatchWeight());
+        contentArea = new FrameLayout(this);
+        this.contentArea.addView(scrollView);
+        this.contentArea.addView(archiveScroll);
+        column.addView(this.contentArea, lpMatchWeight());
         column.addView(buildTabBar());
         root.addView(column, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
@@ -295,7 +307,14 @@ public class MainActivity extends Activity {
         if (immersive) {
             scrollView.setVisibility(View.GONE);
             archiveScroll.setVisibility(View.GONE);
+            if (contentArea != null) {
+                // 关键：下半屏那块“像被挡住”的空面板也要一起收起
+                contentArea.setVisibility(View.GONE);
+            }
         } else {
+            if (contentArea != null) {
+                contentArea.setVisibility(View.VISIBLE);
+            }
             switchTab(0);
         }
         if (tabBar != null) {
