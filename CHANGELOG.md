@@ -1,5 +1,12 @@
 # 更新记录
 
+## 3.3.4（2027-01-01）
+
+- 修「沉浸观看」没铺满全屏：点沉浸现在真的隐藏状态栏与导航栏（Android 11+ 走 `WindowInsetsController`，更早版本走 `SYSTEM_UI_FLAG_IMMERSIVE_STICKY`），并清掉根布局给系统栏留的安全边距。
+- 允许画面铺进刘海/挖孔区（`LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES`，Android 9+）。
+- 退出沉浸时恢复系统栏与正常边距，不再出现顶部黑边。
+- 版本号 3.3.4（versionCode 19）。
+
 ## 3.3.3（2027-01-01）
 
 - 应用名改为 **「三体运动可视模拟」**：启动器名称、关于页、桌面小组件标题、赞赏页文案、截图/存图相册目录同步更新，包名 `com.santi.threebody` 保持不变（升级不会丢数据）。

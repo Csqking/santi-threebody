@@ -9,6 +9,7 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
 import android.graphics.Bitmap;
+import android.graphics.Color;
 import android.graphics.Canvas;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
@@ -24,6 +25,8 @@ import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.Window;
+import android.view.WindowManager;
 import android.widget.FrameLayout;
 import android.view.inputmethod.EditorInfo;
 import android.widget.Button;
@@ -81,6 +84,9 @@ public class MainActivity extends Activity {
     private Button viewNormalBtn;
     private Button viewPlanetBtn;
     private boolean immersive = false;
+    private FrameLayout rootView;
+    private int insetTop = 0;
+    private int insetBottom = 0;
     private double pausedSpeed = 1.0;
     private TextView plTip;
     private TextView modeHint;
@@ -196,10 +202,25 @@ public class MainActivity extends Activity {
         tlp.rightMargin = dp(8);
         root.addView(topBar, tlp);
 
+        this.rootView = root;
         if (Build.VERSION.SDK_INT >= 21) {
             root.setOnApplyWindowInsetsListener((v, insets) -> {
-                v.setPadding(0, insets.getSystemWindowInsetTop(), 0,
-                        insets.getSystemWindowInsetBottom());
+                int top;
+                int bottom;
+                if (Build.VERSION.SDK_INT >= 30) {
+                    android.graphics.Insets bars = insets.getInsets(
+                            android.view.WindowInsets.Type.systemBars());
+                    top = bars.top;
+                    bottom = bars.bottom;
+                } else {
+                    top = insets.getSystemWindowInsetTop();
+                    bottom = insets.getSystemWindowInsetBottom();
+                }
+                if (!immersive) {
+                    insetTop = top;
+                    insetBottom = bottom;
+                }
+                v.setPadding(0, immersive ? 0 : top, 0, immersive ? 0 : bottom);
                 return insets;
             });
         }
@@ -281,8 +302,59 @@ public class MainActivity extends Activity {
             tabBar.setVisibility(immersive ? View.GONE : View.VISIBLE);
         }
         immersiveBtn.setText(immersive ? "退出" : "沉浸");
+        applyFullscreen(immersive);
+        if (rootView != null) {
+            rootView.setPadding(0, immersive ? 0 : insetTop, 0, immersive ? 0 : insetBottom);
+            rootView.requestLayout();
+        }
+        view.requestLayout();
+        view.invalidate();
         if (immersive) {
-            toast("沉浸观看：右上角可暂停或退出");
+            toast("沉浸观看：已铺满全屏，右上角可暂停或退出");
+        }
+    }
+
+    /** 真正进入全屏：隐藏状态栏与导航栏，并允许内容铺到刘海/挖孔区域 */
+    private void applyFullscreen(boolean on) {
+        Window w = getWindow();
+        if (w == null) {
+            return;
+        }
+        if (Build.VERSION.SDK_INT >= 30) {
+            w.setDecorFitsSystemWindows(!on);
+            View decor = w.getDecorView();
+            if (decor.getWindowInsetsController() != null) {
+                if (on) {
+                    decor.getWindowInsetsController().hide(
+                            android.view.WindowInsets.Type.systemBars());
+                    decor.getWindowInsetsController().setSystemBarsBehavior(
+                            android.view.WindowInsetsController
+                                    .BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+                } else {
+                    decor.getWindowInsetsController().show(
+                            android.view.WindowInsets.Type.systemBars());
+                }
+            }
+        } else {
+            int flags;
+            if (on) {
+                flags = View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                        | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                        | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                        | View.SYSTEM_UI_FLAG_FULLSCREEN
+                        | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                        | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY;
+            } else {
+                flags = View.SYSTEM_UI_FLAG_VISIBLE;
+            }
+            w.getDecorView().setSystemUiVisibility(flags);
+        }
+        if (Build.VERSION.SDK_INT >= 28) {
+            WindowManager.LayoutParams lp = w.getAttributes();
+            lp.layoutInDisplayCutoutMode = on
+                    ? WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+                    : WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_DEFAULT;
+            w.setAttributes(lp);
         }
     }
 
