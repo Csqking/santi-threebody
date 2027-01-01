@@ -40,6 +40,8 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import java.io.OutputStream;
+import java.util.ArrayList;
+import java.util.List;
 
 public class MainActivity extends Activity {
 
@@ -1777,11 +1779,22 @@ public class MainActivity extends Activity {
         rnd.setAllCaps(false);
         rnd.setTextColor(TEXT);
         rnd.setBackgroundColor(0xFF131A24);
-        btns.addView(apply, new LinearLayout.LayoutParams(0, dp(40), 2f));
+        Button arch = new Button(this);
+        arch.setText("从存档载入");
+        arch.setTextSize(10.5f);
+        arch.setAllCaps(false);
+        arch.setTextColor(ACCENT);
+        arch.setBackgroundColor(ACCENT_BG);
+        btns.addView(apply, new LinearLayout.LayoutParams(0, dp(40), 1.7f));
         LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(0, dp(40), 1f);
-        rlp.leftMargin = dp(6);
+        rlp.leftMargin = dp(5);
         btns.addView(rnd, rlp);
+        LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(0, dp(40), 1f);
+        alp.leftMargin = dp(5);
+        btns.addView(arch, alp);
         body.addView(btns);
+
+        arch.setOnClickListener(v -> pickArchiveForPanel(paramIndex));
 
         apply.setOnClickListener(v -> {
             double[] mm = new double[Sim.N];
@@ -1820,6 +1833,36 @@ public class MainActivity extends Activity {
         paramBar.addView(sv, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(190)));
         reserveCompareSpace();
+    }
+
+    /** 把某条历史存档的初值原样载入指定对比窗口 */
+    private void pickArchiveForPanel(final int idx) {
+        List<ArchiveStore.Rec> usable = new ArrayList<>();
+        for (ArchiveStore.Rec r : ArchiveStore.list(this)) {
+            if (r != null && r.hasParams()) {
+                usable.add(r);
+            }
+        }
+        if (usable.isEmpty()) {
+            toast("还没有带参数的存档：先跑一段、重新开始一次，再来载入");
+            return;
+        }
+        final String[] items = new String[usable.size()];
+        for (int i = 0; i < usable.size(); i++) {
+            ArchiveStore.Rec r = usable.get(i);
+            items[i] = r.label + " · " + r.algo
+                    + " · 恒纪元 " + fmt(r.calmYears) + " 年 / 乱纪元 " + fmt(r.chaosYears) + " 年";
+        }
+        new AlertDialog.Builder(this)
+                .setTitle("载入存档参数到第 " + (idx + 1) + " 路")
+                .setItems(items, (d, which) -> {
+                    ArchiveStore.Rec r = usable.get(which);
+                    compareView.applyPanelData(idx, r.m, r.px, r.py, r.pz);
+                    refreshParamBar();
+                    toast("第 " + (idx + 1) + " 路已载入「" + r.label + "」，全部窗口同步重跑");
+                })
+                .setNegativeButton("取消", null)
+                .show();
     }
 
     private EditText numField(double v) {
@@ -1892,7 +1935,9 @@ public class MainActivity extends Activity {
 
         TextView sub = new TextView(this);
         sub.setText("每次重新开始、随机生成、切换维度或视角前，当前这一段模拟的纪元时长会自动记到这里。"
-                + "时间单位统一为地球年（1 年 = 行星绕它的太阳一圈）。");
+                + "时间单位统一为地球年（1 年 = 行星绕它的太阳一圈）。\n\n"
+                + "每条记录同时存下了当时的三颗恒星质量与位置：在对比模式的参数栏里点「从存档载入」，"
+                + "就能把这份初值原样放回任意一路窗口。");
         sub.setTextColor(SUB);
         sub.setTextSize(11.5f);
         sub.setLineSpacing(dp(3), 1f);
@@ -2051,6 +2096,21 @@ public class MainActivity extends Activity {
         r.algo = METHOD_NAMES[Math.min(3, Math.max(0, sim.method))];
         r.calmYears = sim.epochYears(0);
         r.chaosYears = sim.epochYears(1);
+        // 参数快照：以后可以把这个存档的初值原样载回对比窗口
+        r.m = new double[Sim.N];
+        r.px = new double[Sim.N];
+        r.py = new double[Sim.N];
+        r.pz = new double[Sim.N];
+        for (int k = 0; k < Sim.N; k++) {
+            r.m[k] = sim.m[k];
+            r.px[k] = sim.px[k];
+            r.py[k] = sim.py[k];
+            r.pz[k] = sim.pz[k];
+        }
+        r.dim = sim.dim;
+        r.method = sim.method;
+        r.hasPlanet = sim.hasPlanet;
+        r.stablePreset = sim.stablePreset;
         ArchiveStore.add(this, r);
     }
 

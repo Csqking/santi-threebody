@@ -24,6 +24,21 @@ public class ArchiveStore {
         public double calmYears = 0;
         public double chaosYears = 0;
         public long when = System.currentTimeMillis();
+
+        // ---- 参数快照：让存档能被“载入回对比窗口” ----
+        public double[] m;      // 三颗恒星质量
+        public double[] px;
+        public double[] py;
+        public double[] pz;
+        public int dim = Sim.DIM_2D;
+        public int method = 0;
+        public boolean hasPlanet = true;
+        public int stablePreset = -1;
+
+        public boolean hasParams() {
+            return m != null && px != null && py != null && pz != null
+                    && m.length == Sim.N && px.length == Sim.N;
+        }
     }
 
     private static SharedPreferences sp(Context c) {
@@ -35,7 +50,7 @@ public class ArchiveStore {
             return;   // 太短的不值得存
         }
         String line = r.label + "|" + r.algo + "|" + (r.stable ? 1 : 0) + "|"
-                + r.calmYears + "|" + r.chaosYears + "|" + r.when;
+                + r.calmYears + "|" + r.chaosYears + "|" + r.when + "|" + params(r);
         SharedPreferences p = sp(c);
         List<String> all = new ArrayList<>();
         all.add(line);
@@ -69,6 +84,9 @@ public class ArchiveStore {
                 r.calmYears = Double.parseDouble(f[3]);
                 r.chaosYears = Double.parseDouble(f[4]);
                 r.when = Long.parseLong(f[5]);
+                if (f.length >= 7) {
+                    readParams(r, f[6]);
+                }
                 out.add(r);
             } catch (Exception ignored) {
             }
@@ -78,6 +96,52 @@ public class ArchiveStore {
 
     public static void clear(Context c) {
         sp(c).edit().remove(KEY).apply();
+    }
+
+    private static String params(Rec r) {
+        if (!r.hasParams()) {
+            return "";
+        }
+        StringBuilder b = new StringBuilder();
+        for (int k = 0; k < Sim.N; k++) {
+            b.append(r.m[k]).append(',').append(r.px[k]).append(',')
+                    .append(r.py[k]).append(',').append(r.pz[k]).append(',');
+        }
+        b.append(r.dim).append(',').append(r.method).append(',')
+                .append(r.hasPlanet ? 1 : 0).append(',').append(r.stablePreset);
+        return b.toString();
+    }
+
+    private static void readParams(Rec r, String raw) {
+        if (raw == null || raw.trim().isEmpty()) {
+            return;
+        }
+        String[] v = raw.split(",");
+        if (v.length < 16) {
+            return;
+        }
+        try {
+            double[] m = new double[Sim.N];
+            double[] px = new double[Sim.N];
+            double[] py = new double[Sim.N];
+            double[] pz = new double[Sim.N];
+            int o = 0;
+            for (int k = 0; k < Sim.N; k++) {
+                m[k] = Double.parseDouble(v[o++]);
+                px[k] = Double.parseDouble(v[o++]);
+                py[k] = Double.parseDouble(v[o++]);
+                pz[k] = Double.parseDouble(v[o++]);
+            }
+            r.dim = Integer.parseInt(v[o++]);
+            r.method = Integer.parseInt(v[o++]);
+            r.hasPlanet = "1".equals(v[o++]);
+            r.stablePreset = Integer.parseInt(v[o]);
+            r.m = m;
+            r.px = px;
+            r.py = py;
+            r.pz = pz;
+        } catch (Exception ignored) {
+        }
     }
 
     private static String join(List<String> lines) {
